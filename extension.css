@@ -54,6 +54,7 @@
 .lkt-keyword input[type=checkbox] { flex: none; }
 .lkt-source-warning { flex: none; color: #d9a854; font-size: .75rem; font-weight: 600; }
 .lkt-source-warning[hidden] { display: none; }
+@media (max-width: 600px) { .lkt-overlay { display: block; padding: 0; } .lkt-dialog { width: 100%; height: 100%; max-height: none; padding: 14px; border: 0; border-radius: 0; } .lkt-fields { grid-template-columns: 1fr; } .lkt-dialog input[type=checkbox] { width: 26px; height: 26px; } .lkt-precision { grid-template-columns: 26px minmax(0, 1fr); } .lkt-precision-option { --lkt-precision-indent: 33px; } .lkt-precision, .lkt-entry-title, .lkt-keyword { min-height: 44px; } }
 .lkt-topbar-root { display: flex; flex: 0 0 auto; align-items: center; }
 .lkt-topbar-launch { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
 .lkt-topbar-launch:hover, .lkt-topbar-launch:focus-visible { background: var(--accent); color: var(--foreground); }
