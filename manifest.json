@@ -3,7 +3,7 @@
   "version": 1,
   "config": {
     "name": "Lorebook 키워드 다국어 변환",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "기존 Lorebook 키워드의 의미를 복원해 대상 언어의 검색 trigger를 검토한 뒤 추가합니다.",
     "runtime": "client",
     "capabilities": [
