@@ -4,8 +4,7 @@
     throw new Error("Lorebook 키워드 변환에는 Full page External Extension API가 필요합니다.");
   }
 
-  const state = { books: [], connections: [], listsLoaded: false, entries: [], proposals: new Map(), expanded: new Set(), selectedEntryIds: new Set(), busy: false, conversion: null, bookId: "", connectionId: "", language: "영어", customLanguage: "", precision: false, limitLorebookKeywords: false, statusMessage: "목록을 불러오는 중입니다." };
-  const keywordVisibility = globalThis.MarinaraKeywordTranslatorVisibility?.create(document);
+  const state = { books: [], connections: [], listsLoaded: false, entries: [], proposals: new Map(), expanded: new Set(), selectedEntryIds: new Set(), busy: false, conversion: null, bookId: "", connectionId: "", language: "영어", customLanguage: "", precision: false, statusMessage: "목록을 불러오는 중입니다." };
   let overlay = null;
   let dismissAdvisory = null;
   let status = null;
@@ -16,7 +15,6 @@
   let languageInput = null;
   let customLanguageField = null;
   let precisionInput = null;
-  let limitInput = null;
   let convertButton = null;
   let stopButton = null;
   let saveButton = null;
@@ -24,16 +22,9 @@
   let selectionCount = null;
   let entryLoadVersion = 0;
   let settingsSave = Promise.resolve();
-  let preferencesLoaded = false;
   const preferencesPromise = marinara.storage.get().then((saved) => {
     if (!state.connectionId && typeof saved?.selectedConnectionId === "string") state.connectionId = saved.selectedConnectionId;
-    state.limitLorebookKeywords = saved?.limitLorebookKeywords === true;
-    keywordVisibility?.setEnabled(state.limitLorebookKeywords);
-    if (limitInput) limitInput.checked = state.limitLorebookKeywords;
-  }).catch((error) => { marinara.log?.warn("확장 설정을 불러오지 못했습니다.", error); }).finally(() => {
-    preferencesLoaded = true;
-    if (limitInput) limitInput.disabled = !keywordVisibility;
-  });
+  }).catch((error) => { marinara.log?.warn("확장 설정을 불러오지 못했습니다.", error); });
 
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
@@ -454,18 +445,7 @@
     rightActions.append(saveButton);
     const actions = node("div", "lkt-actions"); actions.append(leftActions, rightActions);
     const reviewNote = node("p", "lkt-review-note", "결과는 저장 전에 직접 검토할 수 있습니다.");
-    limitInput = node("input"); limitInput.type = "checkbox"; limitInput.checked = state.limitLorebookKeywords;
-    limitInput.disabled = !preferencesLoaded || !keywordVisibility;
-    limitInput.addEventListener("change", () => {
-      state.limitLorebookKeywords = limitInput.checked;
-      keywordVisibility?.setEnabled(state.limitLorebookKeywords);
-      const limitLorebookKeywords = state.limitLorebookKeywords;
-      settingsSave = settingsSave.catch(() => {}).then(() => marinara.storage.patch({ limitLorebookKeywords }));
-      void settingsSave.catch((error) => marinara.log?.warn("로어북 키워드 표시 설정을 저장하지 못했습니다.", error));
-    });
-    const displayOption = node("label", "lkt-display-option");
-    displayOption.append(limitInput, node("span", "", "로어북에서 키워드 10개씩 표시"));
-    headActions.append(displayOption, close);
+    headActions.append(close);
     status = node("p", "lkt-status", state.statusMessage); status.setAttribute("role", "status");
     entryList = node("div", "lkt-entries");
     dialog.append(head, fields, selectionActions, actions, reviewNote, status, entryList); overlay.append(dialog); document.body.append(overlay);
@@ -502,7 +482,6 @@
   marinara.onCleanup(() => {
     marinara.clearInterval(topbarPoll);
     dismissAdvisory?.();
-    keywordVisibility?.destroy();
     document.getElementById(launcherId)?.remove();
     launcher = null;
     overlay?.remove(); overlay = null;
